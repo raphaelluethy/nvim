@@ -38,6 +38,13 @@ return {
         end,
         desc = "Toggle Agent Panel",
       },
+      {
+        "<leader>ax",
+        function()
+          require("sidekick.cli").send({ msg = "Can you fix these? {diagnostics}" })
+        end,
+        desc = "Send diagnostics",
+      },
     },
     config = function(_, opts)
       require("sidekick").setup(opts)

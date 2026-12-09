@@ -44,6 +44,8 @@ return {
       ["<leader>e"] = false, -- LazyVim's remaps to ␣fe / ␣fE
       ["<leader>E"] = false,
       ["<leader><space>"] = false,
+      ["<leader>gd"] = "<leader>hh", -- hunk picker; ␣gd / ␣gD review (lua/plugins/review.lua)
+      ["<leader>gD"] = false,
     }, function(lhs)
       if type(lhs) == "string" and lhs:match("^<leader>f.") then
         return false
@@ -212,6 +214,7 @@ return {
         { "<leader>a", group = "ai" },
         { "<leader>h", group = "hunks" },
         { "<leader>r", group = "refactor" },
+        { "<leader>R", group = "review" },
         { "<leader>t", group = "terminal" },
         { "<leader>T", group = "test" },
         { "<leader>v", group = "splits" },
