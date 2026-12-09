@@ -8,6 +8,23 @@ local function agent_visible()
   end)
 end
 
+local function agent_win()
+  return vim.iter(vim.api.nvim_tabpage_list_wins(0)):find(function(win)
+    return vim.bo[vim.api.nvim_win_get_buf(win)].filetype == "sidekick_terminal"
+      and vim.api.nvim_win_get_config(win).relative == ""
+  end)
+end
+
+local agent_width ---@type integer? width set by hand, kept while Neovim runs
+
+local function resize_agent(delta)
+  local win = agent_win()
+  if win then
+    agent_width = math.max(30, math.min(vim.o.columns - 20, vim.api.nvim_win_get_width(win) + delta))
+    vim.api.nvim_win_set_width(win, agent_width)
+  end
+end
+
 local function close_explorer(tries)
   tries = tries or 0
   for _, picker in ipairs(Snacks.picker.get({ source = "explorer" })) do
@@ -84,12 +101,34 @@ return {
           layout = "right",
           -- 40% of the screen, at least 80 columns (sized when the panel is created)
           config = function(terminal)
-            terminal.opts.split.width = math.max(80, math.floor(vim.o.columns * 0.4))
+            terminal.opts.split.width = agent_width or math.max(80, math.floor(vim.o.columns * 0.4))
           end,
-          keys = nav_keys({ h = "left", j = "down", k = "up", l = "right" }, function(terminal)
-            return terminal:is_float()
-          end),
+          keys = vim.tbl_extend(
+            "force",
+            { hide_ctrl_q = false },
+            nav_keys({ h = "left", j = "down", k = "up", l = "right" }, function(terminal)
+              return terminal:is_float()
+            end)
+          ),
         },
+      },
+    },
+    keys = {
+      {
+        "<A-->",
+        function()
+          resize_agent(-8)
+        end,
+        mode = { "n", "t" },
+        desc = "Agent panel: narrower",
+      },
+      {
+        "<A-=>",
+        function()
+          resize_agent(8)
+        end,
+        mode = { "n", "t" },
+        desc = "Agent panel: wider",
       },
     },
     init = function()
@@ -99,8 +138,12 @@ return {
         callback = function(ev)
           if vim.bo[ev.buf].filetype == "sidekick_terminal" then
             vim.schedule(function()
-              if agent_visible() then
+              local win = agent_win()
+              if win then
                 close_explorer()
+                if agent_width then
+                  vim.api.nvim_win_set_width(win, agent_width)
+                end
               end
             end)
           end
