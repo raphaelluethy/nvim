@@ -51,14 +51,14 @@ removed if you are setting this up yourself:
   `"tokyonight"` or `"catppuccin"` (both are already included by LazyVim) and
   remove the `monokai-pro-zed` spec.
 - **Markdown renderer (`lua/plugins/markvim.lua`):** points to a local checkout
-  at `~/Documents/projects/private/markvim`. Delete this file if you don't have
+  at `~/projects/private/markvim`. Delete this file if you don't have
   it.
 - **Go LSP (`lua/plugins/lsp.lua`):** disables `gopls` in favor of a local
   `~/.config/zed-goland/bin/zed-goland` binary. Remove the `gopls` and `goland`
   entries to use standard `gopls` from LazyVim's `lang.go` extra.
 - **Java / Kotlin (`lua/plugins/intellij-lsp.lua`):** uses JetBrains'
   `intellij-lsp.nvim` (EU region, data sharing off). Remove if you don't use it.
-- **Rex pane navigation (`lua/config/rex.lua`, `lua/plugins/rex.lua`):**
+- **Rex pane navigation (`lua/config/rex.lua`, `lua/plugins/layout.lua`):**
   crosses from Neovim splits into neighbouring Rex terminal panes on
   `<C-h/j/k/l>`. Outside Rex it falls back cleanly to normal Neovim window
   navigation, so no change is needed.
@@ -80,14 +80,14 @@ lua/
     dap.lua                nvim-dap + nvim-dap-view (replaces nvim-dap-ui)
     intellij-lsp.lua       JetBrains LSP & debugger for Java/Kotlin
     keymaps.lua            Plugin keymap overrides (Snacks, Blink, Sidekick, Gitsigns, LSP, which-key)
+    layout.lua             Zed-style docks: file tree / agent panel on the right, terminal at the bottom
     lsp.lua                goland, web LSPs, Copilot guardrails, Java/Kotlin Treesitter & Conform
     markvim.lua            Local Markdown renderer (live/preview/split modes)
     neotest.lua            neotest-vitest adapter
     oil.lua                oil.nvim as default directory explorer (-)
-    rex.lua                Rex navigation inside Snacks terminals
+    review.lua             Change review: zdiff multi-buffer diff, inline diff, remark comments
     sidekick.lua           Sidekick AI CLI tool list and Agent Panel toggle
-    snacks.lua             Snacks overrides (smooth scrolling disabled)
-    ui.lua                 Noice LSP doc borders and mini progress height cap
+    ui.lua                 Noice LSP doc borders, mini progress height cap, smooth scrolling off
 ```
 
 ## Included LazyVim Extras & Tooling
@@ -141,6 +141,32 @@ root, confirmed once with `:trust`).
 `lua/plugins/sidekick.lua` restricts Sidekick's CLI launcher to:
 `claude`, `codex`, `copilot`, `pi`, `agy`, and `devin`.
 
+## Layout
+
+Docks follow Zed (`lua/plugins/layout.lua`):
+
+- **Right dock:** the file tree (`<leader>e`) and the agent panel (`<leader>ac`)
+  share it, one at a time — opening one closes the other. The agent panel takes
+  40% of the screen (at least 80 columns), the tree 40 columns.
+- **Bottom dock:** terminals (`<A-t>` / `<leader>tt`), full width.
+- `<C-h/j/k/l>` leaves any dock, into Neovim windows or neighbouring Rex panes.
+
+## Review
+
+`lua/plugins/review.lua` covers reviewing your own or an agent's changes:
+
+1. `<leader>gd` opens every uncommitted change in one buffer (`zdiff.nvim`, like
+   Zed's multi-buffer diff); `<leader>gD` does the same against the default
+   branch. `<Tab>` expands a file, `<CR>` jumps to the source line, `R`
+   refreshes, `q` closes.
+2. In the real files, `<leader>hv` shows the diff inline (changed lines, deleted
+   lines and word diff), `]h` / `[h` walk the hunks, `<leader>hs` / `hr` keep
+   or revert one. `<leader>hm` switches hunks to "against the default branch"
+   to review a whole branch.
+3. `<leader>Rc` comments on a line or selection (`remark.nvim`). `<leader>Ra`
+   types the whole review into the agent panel's prompt; `<leader>Rd` copies
+   it, `<leader>Rg` exports it as a GitHub review.
+
 ## Keybindings
 
 Leader is `<Space>`. Press `<Space>` and pause to inspect all groups via
@@ -156,8 +182,9 @@ Leader is `<Space>`. Press `<Space>` and pause to inspect all groups via
 | `<leader>d` | Debug (DAP / `nvim-dap-view` / IntelliJ) |
 | `<leader>e` / `<leader>E` | File explorer (Snacks) |
 | `<leader>f` | Format buffer or visual selection |
-| `<leader>g` | Git (`<leader>gm` git status) |
+| `<leader>g` | Git (`gm` git status, `gd` / `gD` review changes) |
 | `<leader>h` | Git hunks (Gitsigns) |
+| `<leader>R` | Review comments (`remark.nvim`) |
 | `<leader>o` | Document symbols outline |
 | `<leader>q` | Close buffer |
 | `<leader>Q` | Sessions & quit (`<leader>Qq` quit all) |
@@ -215,11 +242,12 @@ Leader is `<Space>`. Press `<Space>` and pause to inspect all groups via
 | `<leader>as` | `n`, `x` | Send context / selection to Sidekick |
 | `<leader>af` | `n` | Send current file to Sidekick |
 | `<leader>ap` | `n`, `x` | Select Sidekick prompt |
+| `<leader>ax` | `n` | Send diagnostics to Sidekick |
 | `<leader>ad` | `n` | Detach Sidekick CLI session |
 | `<C-.>` | `n`, `i`, `x`, `t` | Focus Sidekick |
 | `<leader>uN` | `n` | Toggle Sidekick NES |
 
-### Git hunks
+### Git hunks & review
 
 | Key | Mode | Action |
 | --- | --- | --- |
@@ -230,6 +258,14 @@ Leader is `<Space>`. Press `<Space>` and pause to inspect all groups via
 | `<leader>hp` | `n` | Preview hunk inline |
 | `<leader>hb` / `hB` | `n` | Blame line / buffer |
 | `<leader>hd` | `n` | Diff this |
+| `<leader>hh` | `n` | Hunk picker |
+| `<leader>hv` | `n` | Toggle inline diff |
+| `<leader>hm` | `n` | Hunk base: index / default branch |
+| `<leader>gd` / `gD` | `n` | Review changes: uncommitted / vs default branch |
+| `<leader>Rc` / `Rf` | `n`, `x` | Comment on line or selection / on the file |
+| `<leader>Rl` / `Re` / `Rx` | `n` | List / edit / delete comments |
+| `<leader>Ra` / `Rd` / `Rg` | `n` | Send review to agent / copy / export to GitHub |
+| `<leader>Rv` / `RC` | `n` | View review / clear all comments |
 | `ih` | `o`, `x` | Select hunk text object |
 
 ### Debugging
