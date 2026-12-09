@@ -51,6 +51,7 @@ map({ "n", "x" }, "<leader>rm", refactor("refactor.extract.function"), { desc = 
 map({ "n", "x" }, "<leader>rv", refactor("refactor.extract.variable"), { desc = "Extract variable" })
 map({ "n", "x" }, "<leader>rf", refactor("refactor.extract.field"), { desc = "Extract field" })
 map("n", "<leader>ri", refactor("refactor.inline"), { desc = "Inline" })
+map("n", "<leader>rn", vim.lsp.buf.rename, { desc = "Rename symbol" })
 
 -- v: splits
 map("n", "<leader>vv", "<cmd>vsplit<cr>", { desc = "Split right" })

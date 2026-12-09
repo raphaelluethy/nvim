@@ -173,6 +173,11 @@ return {
         ["*"] = {
           keys = {
             { "<leader>sS", false },
+            -- Neovim's gr* defaults (gra / grn / grr / gri / grt), as in Zed / IdeaVim / VS Code
+            { "gr", false },
+            { "grr", function() Snacks.picker.lsp_references() end, nowait = true, desc = "References", has = "references" },
+            { "gri", function() Snacks.picker.lsp_implementations() end, desc = "Goto Implementation", has = "implementation" },
+            { "grt", function() Snacks.picker.lsp_type_definitions() end, desc = "Goto Type Definition", has = "typeDefinition" },
             {
               "<leader>ss",
               function() Snacks.picker.lsp_workspace_symbols({ filter = LazyVim.config.kind_filter }) end,

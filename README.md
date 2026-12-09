@@ -216,6 +216,7 @@ Leader is `<Space>`. Press `<Space>` and pause to inspect all groups via
 | `<leader>rr` | `n`, `x` | Refactor menu |
 | `<leader>rm` / `rv` / `rf` | `n`, `x` | Extract method / variable / field |
 | `<leader>ri` | `n` | Inline symbol |
+| `<leader>rn` | `n` | Rename symbol |
 | `<leader>o` | `n` | Document symbols outline |
 | `<leader>ss` | `n` | Workspace symbols |
 
